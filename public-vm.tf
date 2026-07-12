@@ -20,7 +20,7 @@ resource "yandex_compute_instance" "public_vm" {
 
   network_interface {
     subnet_id          = yandex_vpc_subnet.public.id
-    nat                = true
+    nat                = false
     security_group_ids = [yandex_vpc_security_group.nat_sg.id]
   }
 

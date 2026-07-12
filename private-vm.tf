@@ -1,5 +1,6 @@
 # ===== Private VM (без публичного IP) =====
 resource "yandex_compute_instance" "private_vm" {
+  count       = 0 #отключаем для 4-ого пункта задания
   name        = "private-vm"
   hostname    = "private-vm"
   platform_id = "standard-v3"

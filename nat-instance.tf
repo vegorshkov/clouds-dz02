@@ -1,5 +1,6 @@
 # ===== NAT-инстанс =====
 resource "yandex_compute_instance" "nat_instance" {
+  count       = 0 # отключаем для 4*
   name        = "cloud-netology-nat-instance"
   hostname    = "cloud-netology-nat-instance"
   platform_id = "standard-v3"
@@ -8,7 +9,7 @@ resource "yandex_compute_instance" "nat_instance" {
   resources {
     cores         = 2
     memory        = 2
-    core_fraction = 100
+    core_fraction = 20
   }
 
   boot_disk {
