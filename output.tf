@@ -19,8 +19,8 @@ output "nat_instance_info" {
   }
 }
 
-output "bastion_info" {
-  description = "Public VM VM Information"
+output "public_vm_info" {
+  description = "Public VM Information"
   value = {
     name        = yandex_compute_instance.public_vm.name
     internal_ip = yandex_compute_instance.public_vm.network_interface[0].ip_address
@@ -47,17 +47,17 @@ output "connection_instructions" {
     - Public VM: /home/vgorshkov/.ssh/netology-ext-key
     - Private VM: /home/vgorshkov/.ssh/external-shared-key.priv
 
-    1. Connect to bastion:
+    1. Connect to public-vm:
        ssh -i /home/vgorshkov/.ssh/netology-ext-key ubuntu@${yandex_compute_instance.public_vm.network_interface[0].nat_ip_address}
 
-    2. On bastion check internet:
+    2. On public-vm check internet:
        ping -c 4 8.8.8.8
        curl ifconfig.me
 
-    3. Copy key to bastion:
+    3. Copy key to public-vm:
        scp -i /home/vgorshkov/.ssh/netology-ext-key /home/vgorshkov/.ssh/external-shared-key.priv ubuntu@${yandex_compute_instance.public_vm.network_interface[0].nat_ip_address}:~/.ssh/
 
-    4. From bastion connect to private-vm:
+    4. From public-vm connect to private-vm:
        ssh -i ~/.ssh/external-shared-key.priv ubuntu@${yandex_compute_instance.private_vm.network_interface[0].ip_address}
 
     5. On private-vm check internet via NAT:
@@ -68,9 +68,29 @@ output "connection_instructions" {
     6. Verify external IP matches NAT instance:
        curl ifconfig.me
        Expected IP: ${yandex_compute_instance.nat_instance.network_interface[0].nat_ip_address}
-
-    7. Check route:
-       traceroute -n 8.8.8.8
-       (should go through 172.16.3.254)
     EOT
+}
+
+output "bucket_url" {
+  description = "Public URL of the picture in Object Storage"
+  value       = "https://${yandex_storage_bucket.main.bucket}.storage.yandexcloud.net/Victor_E_Gorshkov.jpg"
+}
+
+output "load_balancer_ip" {
+  description = "Network Load Balancer public IP"
+  value       = one([for l in yandex_lb_network_load_balancer.main.listener : one(l.external_address_spec).address])
+}
+
+output "instance_group_info" {
+  description = "Instance Group information"
+  value = {
+    name      = yandex_compute_instance_group.lamp.name
+    status    = yandex_compute_instance_group.lamp.status
+    instances = yandex_compute_instance_group.lamp.instances[*].network_interface[0].ip_address
+  }
+}
+
+output "alb_ip" {
+  description = "Application Load Balancer public IP"
+  value       = yandex_alb_load_balancer.lamp.listener[0].endpoint[0].address[0].external_ipv4_address[0].address
 }
